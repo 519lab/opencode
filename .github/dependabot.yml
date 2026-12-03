@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # Bun's own updater edits bun.lock along with package.json. The default
+  # npm_and_yarn updater only edits package.json, which breaks
+  # `bun install --frozen-lockfile` in CI on every security bump.
+  - package-ecosystem: "bun"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # 0 keeps security updates and turns off routine version-bump PRs,
+    # matching what this repo gets today. Raise it to get version bumps too.
+    open-pull-requests-limit: 0
