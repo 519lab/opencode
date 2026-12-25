@@ -6,6 +6,13 @@ Changes specific to this fork. Upstream's own changes are in `CHANGELOG.md` and 
 
 ### Changed
 
+- **Updated to upstream dev `990ce89a6a` (2026-12-25, version 2.6.7)**, incorporating 9,996 upstream
+  commits since the previous sync. Custom providers can now read their model list from a gateway with
+  `discovery`. LiteLLM, Kong, Portkey and Bifrost providers are built in. Upstream replaced the web and
+  desktop apps with a Rust desktop app, removing `packages/app` and `packages/web`, and added a native
+  Rust CLI that does not ship yet. Upstream still has the slow data-URL pattern, so the fork keeps its fix
+  (#24). The fork's server test isolation (#32) is replaced by upstream's equivalent.
+
 - **Updated to upstream dev `fe0a88ce3f` (2026-11-08)**, incorporating 406 upstream commits
   since the previous sync. Includes worktree CLI runs, shared MCP connections, plugin UI
   extensions, and session reliability fixes. Retained the data-URL security fix (#24) and
