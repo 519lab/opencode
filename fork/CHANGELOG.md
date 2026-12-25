@@ -26,6 +26,9 @@ Changes specific to this fork. Upstream's own changes are in `CHANGELOG.md` and 
 
 ### Fixed
 
+- **Ctrl+V now pastes into dialog prompts, including the `/connect` API key box** (anomalyco/opencode#56815).
+  It only worked in the main composer, so pasting a key there did nothing.
+
 - **Frozen installs work again** (#36). #26 and #27 changed glob and happy-dom pins
   without regenerating `bun.lock`, so every CI job died in Setup Bun. The lockfile now
   matches those pins, and the same regeneration picks up happy-dom 21.0.4 in
