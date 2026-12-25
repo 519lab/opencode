@@ -11,6 +11,7 @@ import type { Config } from "../../../src/config"
 import type { TuiKeybind } from "../../../src/config/keybind"
 import { TestTuiContexts } from "../../fixture/tui-environment"
 import { until } from "../../fixture/turn"
+import type { ClipboardService } from "../../../src/context/clipboard"
 
 const wait = until
 
@@ -19,6 +20,7 @@ async function mountPrompt(input: {
   keybinds: Partial<TuiKeybind.Keybinds>
   cursor?: Config.Info["cursor"]
   service?: Config.Interface
+  clipboard?: ClipboardService
   onConfirm: (value: string) => void
 }) {
   const state = path.join(input.root, "state")
@@ -52,6 +54,7 @@ async function mountPrompt(input: {
     return (
       <TestTuiContexts
         directory={input.root}
+        clipboard={input.clipboard}
         paths={{
           home: input.root,
           state,
@@ -186,6 +189,34 @@ test("dialog prompt submit can be disabled", async () => {
 
     expect(confirmed).toEqual([])
     expect(textarea.plainText).toBe("draft")
+  } finally {
+    await prompt.cleanup()
+  }
+})
+
+test("ctrl+v pastes clipboard text into the dialog prompt", async () => {
+  await using tmp = await tmpdir()
+  const confirmed: string[] = []
+  const prompt = await mountPrompt({
+    root: tmp.path,
+    keybinds: {},
+    clipboard: {
+      read: async () => ({ data: "-pasted", mime: "text/plain" }),
+      write: async () => {},
+    },
+    onConfirm: (value) => confirmed.push(value),
+  })
+
+  try {
+    await wait(() => prompt.app.renderer.currentFocusedEditor instanceof TextareaRenderable)
+    const textarea = prompt.app.renderer.currentFocusedEditor
+    if (!(textarea instanceof TextareaRenderable)) throw new Error("expected focused dialog textarea")
+
+    prompt.app.mockInput.pressKey("v", { ctrl: true })
+    await wait(() => textarea.plainText === "draft-pasted")
+    prompt.app.mockInput.pressEnter()
+
+    expect(confirmed).toEqual(["draft-pasted"])
   } finally {
     await prompt.cleanup()
   }
