@@ -105,6 +105,23 @@ jobs:
           TURBO_SCM_BASE: ${{ github.event_name == 'pull_request' && format('{0}^1', github.sha) || github.event.before }}
           TURBO_SCM_HEAD: ${{ github.sha }}
 
+      - name: Run model-based tests
+        timeout-minutes: 10
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            bun turbo test:tear
+            exit 0
+          fi
+          bun turbo test:tear --affected
+        env:
+          TURBO_SCM_BASE: ${{ github.event_name == 'pull_request' && format('{0}^1', github.sha) || github.event.before }}
+          TURBO_SCM_HEAD: ${{ github.sha }}
+
+      # The generated client check also regenerates and formats the Rust bindings in packages/cli-rs.
+      - name: Install Rust toolchain
+        working-directory: packages/cli-rs
+        run: rustup toolchain install
+
       - name: Check generated client
         working-directory: packages/client
         run: bun run check:generated

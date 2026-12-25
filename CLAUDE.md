@@ -1,6 +1,6 @@
 # CLAUDE.md — 519lab/opencode (fork)
 
-As of 2026-11-08. This is a **soft fork** of [anomalyco/opencode](https://github.com/anomalyco/opencode),
+As of 2026-12-25. This is a **soft fork** of [anomalyco/opencode](https://github.com/anomalyco/opencode),
 on upstream's **v2** codebase (upstream promoted v2 to `dev` on 2026-10-10). Its job is to track
 upstream closely: fix bugs, prepare upstream contributions, and test against the latest code. New
 features live **outside** this repo as opencode plugins (e.g. `519lab/consort`), not as fork-only
@@ -43,7 +43,8 @@ for features).
 
 ## CI
 
-- `fork-check.yml` is the fork's CI: lint, typecheck, Linux unit tests, and the docs build on
+- `fork-check.yml` is the fork's CI: lint, typecheck, Linux unit and model-based tests, generated-code
+  checks (these need the Rust toolchain pinned in `packages/cli-rs`), and the docs build on
   GitHub-hosted `ubuntu-24.04`. Do not point a job at blacksmith. The org's skynet runners are
   private-only, so this public repo cannot use them.
 - Fork-only steps that upstream's runner images make unnecessary: `Install ripgrep` (core's search
