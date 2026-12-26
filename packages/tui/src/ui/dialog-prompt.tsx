@@ -1,4 +1,5 @@
 import { TextareaRenderable } from "@opentui/core"
+import { useClipboard } from "../context/clipboard"
 import { Keymap } from "../context/keymap"
 import { useTheme } from "../context/theme"
 import { DialogButtons, DialogFooter, DialogHeader, DialogLayout, useDialog, type DialogSize } from "./dialog"
@@ -6,6 +7,7 @@ import { Show, createEffect, createSignal, onMount, type JSX } from "solid-js"
 import { Spinner } from "../component/spinner"
 import { useCursorStyle, useNewDesigns } from "../config"
 import { useRenderer } from "@opentui/solid"
+import { useToast } from "./toast"
 
 export type DialogPromptAction = {
   title: string
@@ -34,6 +36,8 @@ export type DialogPromptProps = {
 export function DialogPrompt(props: DialogPromptProps) {
   const dialog = useDialog()
   const renderer = useRenderer()
+  const clipboard = useClipboard()
+  const toast = useToast()
   const theme = useTheme().surface("dialog")
   const cursorStyle = useCursorStyle()
   const newDesigns = useNewDesigns()
@@ -43,6 +47,12 @@ export function DialogPrompt(props: DialogPromptProps) {
   function confirm() {
     if (props.busy) return
     props.onConfirm?.(textarea.plainText)
+  }
+
+  async function paste() {
+    const content = await clipboard.read()
+    if (content?.mime !== "text/plain" || props.busy || textarea.isDestroyed) return
+    textarea.insertText(content.data)
   }
 
   const handle = {
@@ -72,6 +82,15 @@ export function DialogPrompt(props: DialogPromptProps) {
         title: "Submit dialog prompt",
         group: "Dialog",
         run: confirm,
+      },
+      {
+        id: "prompt.paste",
+        title: "Paste",
+        group: "Dialog",
+        run: (_input, event) => {
+          event?.preventDefault()
+          void paste().catch(toast.error)
+        },
       },
       ...(props.actions ?? []).map((action) => ({
         id: action.command,
